@@ -44,6 +44,22 @@ def test_regexes_matcher_get_matching_regexes():
             fail("regexes_matcher returned incorrect results for '" + query + "'. Expected = " + str(simple_matches) + ", actual = " + str(fast_matches))
         print("Query = '" + query + "', matching regexes = " + str(simple_matches))
 
+def test_regexes_matcher_large_regex_list():
+    print("test_regexes_matcher_large_regex_list")
+    regexes = ["message-0511"] + ["message-%04d" % i for i in range(1024)]
+    matcher = regexes_matcher(regexes)
+
+    expected_matches = ["message-0511", "message-0511"]
+    actual_matches = matcher.get_matching_regexes("message-0511")
+    if actual_matches != expected_matches:
+        fail("regexes_matcher returned incorrect results for a large regex list. " +
+             "Expected = " + str(expected_matches) + ", actual = " + str(actual_matches))
+
+    if matcher.index_first_matching_regex("message-1023") != 1024:
+        fail("regexes_matcher returned an incorrect index for a late matching regex")
+    if matcher.get_matching_regexes("not-a-message") != []:
+        fail("regexes_matcher returned a match for a string that does not match")
+
 def test_normalize_paths():
     print("test_normalize_paths")
     lines = [
@@ -318,6 +334,7 @@ def main():
     test_summarize_output_by_section()
     test_normalize_paths()
     test_regexes_matcher_get_matching_regexes()
+    test_regexes_matcher_large_regex_list()
     test_regexes_matcher_index_first_matching_regex()
     test_remove_control_characters()
     test_remove_unmatched_exemptions()
